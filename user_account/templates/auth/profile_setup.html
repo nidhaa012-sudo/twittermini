@@ -1,0 +1,445 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Twitter Mini — Set Up Profile</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*, *::before, *::after {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root {
+    --bg:#000;
+    --bg-body:#0a0a0a;
+    --accent-blue:#1d9bf0;
+    --text-white:#e7e9ea;
+    --text-gray:#71767b;
+    --border:#333639;
+    --danger:#f4212e;
+    --success:#00ba7c;
+}
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg-body);
+    color:var(--text-white);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.card {
+    background:var(--bg);
+    border-radius:16px;
+    width:100%;
+    max-width:600px;
+    padding:30px 60px;
+}
+
+.logo {
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.logo svg {
+    width:32px;
+}
+
+h1 {
+    font-size:28px;
+    margin-bottom:8px;
+}
+
+.subtitle {
+    color:var(--text-gray);
+    margin-bottom:20px;
+}
+
+
+/* Django messages */
+
+.django-message {
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+.django-message.error {
+    background:#2a0b0d;
+    color:#ff6b76;
+}
+
+.django-message.success {
+    background:#0a2a20;
+    color:#00ba7c;
+}
+
+
+/* Avatar */
+
+.avatar-section {
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.avatar-picker {
+    cursor:pointer;
+}
+
+.avatar-ring {
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    border:2px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    overflow:hidden;
+}
+
+.avatar-ring img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:none;
+}
+
+.avatar-ring img.visible {
+    display:block;
+}
+
+.avatar-placeholder {
+    color:var(--text-gray);
+}
+
+.avatar-error {
+    color:var(--danger);
+    font-size:12px;
+}
+
+
+/* Fields */
+
+.field {
+    margin-bottom:20px;
+}
+
+.field input,
+.field textarea {
+
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--border);
+    color:white;
+    padding:14px;
+    border-radius:6px;
+}
+
+.field textarea {
+    resize:none;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color:var(--accent-blue);
+    outline:none;
+}
+
+.char-counter {
+    font-size:12px;
+    color:var(--text-gray);
+    text-align:right;
+}
+
+
+/* Button */
+
+.btn-submit {
+
+    width:100%;
+    padding:14px;
+
+    border:none;
+
+    border-radius:999px;
+
+    font-weight:bold;
+
+    opacity:.4;
+
+    cursor:not-allowed;
+}
+
+.btn-submit.ready {
+    opacity:1;
+    cursor:pointer;
+}
+
+
+/* Skip */
+
+.skip-link {
+    display:block;
+    text-align:center;
+    margin-top:15px;
+    color:var(--text-gray);
+}
+
+</style>
+</head>
+
+<body>
+
+
+<div class="card">
+
+
+<div class="logo">
+
+<svg viewBox="0 0 300 300">
+<path fill="white" d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34"/>
+</svg>
+
+</div>
+
+
+<h1>Set up your profile</h1>
+
+<p class="subtitle">
+A few details and you're ready to go.
+</p>
+
+
+{% if messages %}
+{% for message in messages %}
+<div class="django-message {{message.tags}}">
+{{message}}
+</div>
+{% endfor %}
+{% endif %}
+
+
+
+<form method="POST" enctype="multipart/form-data" id="profileForm">
+
+{% csrf_token %}
+
+
+<div class="avatar-section">
+
+<label for="avatarInput" class="avatar-picker">
+
+<div class="avatar-ring">
+
+<img id="avatarPreview">
+
+<div class="avatar-placeholder" id="avatarPlaceholder">
+Photo
+</div>
+
+</div>
+
+</label>
+
+<input type="file"
+       id="avatarInput"
+       name="avatar"
+       accept="image/*"
+       hidden>
+
+<p class="avatar-error" id="avatarError"></p>
+
+</div>
+
+
+
+<div class="field">
+
+<input type="text"
+       name="display_name"
+       id="nameInput"
+       placeholder="Name"
+       maxlength="50"
+       required>
+
+<div class="char-counter" id="nameCounter"></div>
+
+</div>
+
+
+
+<div class="field">
+
+<input type="text"
+       name="username"
+       id="usernameInput"
+       placeholder="Username"
+       maxlength="15"
+       required>
+
+<div class="char-counter" id="usernameCounter"></div>
+
+</div>
+
+
+
+<div class="field">
+
+<textarea name="bio"
+          id="bioInput"
+          placeholder="Bio"
+          maxlength="160"></textarea>
+
+<div class="char-counter" id="bioCounter"></div>
+
+</div>
+
+
+
+<button type="submit"
+        id="submitBtn"
+        class="btn-submit">
+Next
+</button>
+
+</form>
+
+
+<a href="{% url 'index' %}" class="skip-link">
+Skip for now
+</a>
+
+
+</div>
+
+
+<script>
+
+/* Avatar preview */
+
+const avatarInput = document.getElementById("avatarInput");
+
+const avatarPreview = document.getElementById("avatarPreview");
+
+const avatarPlaceholder =
+document.getElementById("avatarPlaceholder");
+
+avatarInput.addEventListener("change", () => {
+
+const file = avatarInput.files[0];
+
+if (!file) return;
+
+const reader = new FileReader();
+
+reader.onload = e => {
+
+avatarPreview.src = e.target.result;
+
+avatarPreview.classList.add("visible");
+
+avatarPlaceholder.style.display="none";
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+
+/* Character counters */
+
+function counter(input,counter,max){
+
+function update(){
+
+const remaining=max-input.value.length;
+
+counter.textContent=remaining;
+
+}
+
+input.addEventListener("input",update);
+
+update();
+
+}
+
+
+const nameInput=document.getElementById("nameInput");
+
+const usernameInput=document.getElementById("usernameInput");
+
+const bioInput=document.getElementById("bioInput");
+
+
+counter(nameInput,
+document.getElementById("nameCounter"),50);
+
+counter(usernameInput,
+document.getElementById("usernameCounter"),15);
+
+counter(bioInput,
+document.getElementById("bioCounter"),160);
+
+
+
+/* Username sanitize */
+
+usernameInput.addEventListener("input",()=>{
+
+usernameInput.value=
+usernameInput.value.replace(/[^A-Za-z0-9_]/g,'');
+
+validateForm();
+
+});
+
+
+/* Validate */
+
+const submitBtn=document.getElementById("submitBtn");
+
+function validateForm(){
+
+const nameOk=nameInput.value.trim().length>0;
+
+const userOk=usernameInput.value.trim().length>=3;
+
+submitBtn.classList.toggle("ready",
+nameOk&&userOk);
+
+}
+
+nameInput.addEventListener("input",validateForm);
+
+validateForm();
+
+
+
+/* Submit loading */
+
+document.getElementById("profileForm")
+.addEventListener("submit",()=>{
+
+submitBtn.innerText="Saving...";
+
+});
+
+
+</script>
+
+
+</body>
+</html>
